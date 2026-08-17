@@ -401,7 +401,10 @@ private fun CodeBlockView(language: String, code: String) {
     Surface(
         shape = RoundedCornerShape(8.dp),
         color = MaterialTheme.colorScheme.surfaceVariant,
-        border = androidx.compose.foundation.BorderStroke(ManticlawBorder.Thin, MaterialTheme.colorScheme.outlineVariant),
+        border = androidx.compose.foundation.BorderStroke(
+            ManticlawBorder.Thin,
+            MaterialTheme.colorScheme.outlineVariant
+        ),
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(Modifier.padding(10.dp)) {

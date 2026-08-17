@@ -602,9 +602,15 @@ class DatabaseProvider @Inject constructor(
                     )
                     """.trimIndent()
                 )
-                db.execSQL("CREATE INDEX IF NOT EXISTS `index_user_profile_memories_keywords` ON `user_profile_memories` (`keywords`)")
-                db.execSQL("CREATE INDEX IF NOT EXISTS `index_user_profile_memories_createdAt` ON `user_profile_memories` (`createdAt`)")
-                db.execSQL("CREATE INDEX IF NOT EXISTS `index_user_profile_memories_sourceSessionId` ON `user_profile_memories` (`sourceSessionId`)")
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS `index_user_profile_memories_keywords` ON `user_profile_memories` (`keywords`)"
+                )
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS `index_user_profile_memories_createdAt` ON `user_profile_memories` (`createdAt`)"
+                )
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS `index_user_profile_memories_sourceSessionId` ON `user_profile_memories` (`sourceSessionId`)"
+                )
 
                 // Tier 2: Experience Templates
                 db.execSQL(
@@ -623,9 +629,15 @@ class DatabaseProvider @Inject constructor(
                     )
                     """.trimIndent()
                 )
-                db.execSQL("CREATE INDEX IF NOT EXISTS `index_experience_templates_appPackage` ON `experience_templates` (`appPackage`)")
-                db.execSQL("CREATE INDEX IF NOT EXISTS `index_experience_templates_createdAt` ON `experience_templates` (`createdAt`)")
-                db.execSQL("CREATE INDEX IF NOT EXISTS `index_experience_templates_lastUsed` ON `experience_templates` (`lastUsed`)")
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS `index_experience_templates_appPackage` ON `experience_templates` (`appPackage`)"
+                )
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS `index_experience_templates_createdAt` ON `experience_templates` (`createdAt`)"
+                )
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS `index_experience_templates_lastUsed` ON `experience_templates` (`lastUsed`)"
+                )
 
                 // Tier 3: ActTree Nodes & Edges
                 db.execSQL(
@@ -639,8 +651,12 @@ class DatabaseProvider @Inject constructor(
                     )
                     """.trimIndent()
                 )
-                db.execSQL("CREATE INDEX IF NOT EXISTS `index_act_tree_nodes_appPackage` ON `act_tree_nodes` (`appPackage`)")
-                db.execSQL("CREATE INDEX IF NOT EXISTS `index_act_tree_nodes_createdAt` ON `act_tree_nodes` (`createdAt`)")
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS `index_act_tree_nodes_appPackage` ON `act_tree_nodes` (`appPackage`)"
+                )
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS `index_act_tree_nodes_createdAt` ON `act_tree_nodes` (`createdAt`)"
+                )
 
                 db.execSQL(
                     """
@@ -659,8 +675,12 @@ class DatabaseProvider @Inject constructor(
                     )
                     """.trimIndent()
                 )
-                db.execSQL("CREATE INDEX IF NOT EXISTS `index_act_tree_edges_fromNodeId` ON `act_tree_edges` (`fromNodeId`)")
-                db.execSQL("CREATE INDEX IF NOT EXISTS `index_act_tree_edges_toNodeId` ON `act_tree_edges` (`toNodeId`)")
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS `index_act_tree_edges_fromNodeId` ON `act_tree_edges` (`fromNodeId`)"
+                )
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS `index_act_tree_edges_toNodeId` ON `act_tree_edges` (`toNodeId`)"
+                )
 
                 // Proactive Triggers
                 db.execSQL(
@@ -680,9 +700,15 @@ class DatabaseProvider @Inject constructor(
                     )
                     """.trimIndent()
                 )
-                db.execSQL("CREATE INDEX IF NOT EXISTS `index_proactive_triggers_enabled` ON `proactive_triggers` (`enabled`)")
-                db.execSQL("CREATE INDEX IF NOT EXISTS `index_proactive_triggers_condition` ON `proactive_triggers` (`condition`)")
-                db.execSQL("CREATE INDEX IF NOT EXISTS `index_proactive_triggers_createdAt` ON `proactive_triggers` (`createdAt`)")
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS `index_proactive_triggers_enabled` ON `proactive_triggers` (`enabled`)"
+                )
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS `index_proactive_triggers_condition` ON `proactive_triggers` (`condition`)"
+                )
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS `index_proactive_triggers_createdAt` ON `proactive_triggers` (`createdAt`)"
+                )
             }
         }
     }

@@ -4,7 +4,6 @@ import com.manticlaw.app.core.runCatchingCancellable
 import com.manticlaw.app.data.llm.LlmClient
 import com.manticlaw.app.data.llm.UnifiedLlmClient
 import com.manticlaw.app.data.prefs.ModelConfig
-import com.manticlaw.app.data.prefs.SettingsRepository
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -31,7 +30,6 @@ import javax.inject.Singleton
 @Singleton
 class PlannerAgent @Inject constructor(
     private val llm: UnifiedLlmClient,
-    private val settings: SettingsRepository,
 ) {
     data class PlannerOutput(
         val plan: Planner.Plan,
@@ -130,7 +128,13 @@ class PlannerAgent @Inject constructor(
 
     private fun parsePlannerResponse(goal: String, raw: String): PlannerOutput {
         val candidates = listOf(
-            if (raw.contains("```")) raw.substringAfter("```").substringBefore("```").removePrefix("json").trim() else "",
+            if (raw.contains(
+                    "```"
+                )) {
+                raw.substringAfter("```").substringBefore("```").removePrefix("json").trim()
+            } else {
+                ""
+            },
             raw.trim()
         ).filter { it.isNotBlank() }
 
@@ -216,7 +220,10 @@ class PlannerAgent @Inject constructor(
             apiKey = cfg.apiKey,
             model = cfg.model,
             messages = listOf(
-                LlmClient.Message(role = "system", content = "You are a specialized multi-app workflow planner. Output JSON only."),
+                LlmClient.Message(
+                    role = "system",
+                    content = "You are a specialized multi-app workflow planner. Output JSON only."
+                ),
                 LlmClient.Message(role = "user", content = prompt)
             ),
             temperature = 0.1f,
@@ -317,4 +324,3 @@ class PlannerAgent @Inject constructor(
         - Do not output markdown explanations — JSON only.
     """.trimIndent()
 }
-

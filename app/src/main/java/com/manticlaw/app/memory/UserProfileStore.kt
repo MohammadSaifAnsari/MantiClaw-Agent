@@ -149,9 +149,9 @@ class UserProfileStore @Inject constructor(
         if (facts.isEmpty()) return ""
         val bulletList = facts.joinToString("\n") { "- $it" }
         return "\n\n=== USER PROFILE & PREFERENCES (MobiAgent Mem0) ===\n" +
-                "The user has the following recorded preferences:\n" +
-                "$bulletList\n" +
-                "Personalize actions accordingly without re-asking the user.\n" +
-                "===================================================\n"
+            "The user has the following recorded preferences:\n" +
+            "$bulletList\n" +
+            "Personalize actions accordingly without re-asking the user.\n" +
+            "===================================================\n"
     }
 }

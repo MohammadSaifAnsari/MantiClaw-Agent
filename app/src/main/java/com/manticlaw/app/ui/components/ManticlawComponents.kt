@@ -202,7 +202,13 @@ fun ManticlawButton(
                 Icon(leadingIcon, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(ManticlawSpacing.Sm))
             }
-            Text(text, fontFamily = ManticlawMono, fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.8.sp)
+            Text(
+                text,
+                fontFamily = ManticlawMono,
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = 0.8.sp
+            )
         }
     } else {
         OutlinedButton(
@@ -232,7 +238,13 @@ fun ManticlawButton(
                 Icon(leadingIcon, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(ManticlawSpacing.Sm))
             }
-            Text(text, fontFamily = ManticlawMono, fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.8.sp)
+            Text(
+                text,
+                fontFamily = ManticlawMono,
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = 0.8.sp
+            )
         }
     }
 }
@@ -383,28 +395,6 @@ fun ManticlawBadge(
             fontWeight = FontWeight.Bold,
             letterSpacing = 1.0.sp,
             modifier = Modifier.padding(padding),
-        )
-    }
-}
-
-@Composable
-fun ManticlawStat(label: String, value: String, modifier: Modifier = Modifier) {
-    Column(modifier = modifier.padding(horizontal = ManticlawSpacing.Md, vertical = 12.dp)) {
-        Text(
-            label.uppercase(),
-            fontFamily = ManticlawMono,
-            fontSize = 10.sp,
-            fontWeight = FontWeight.SemiBold,
-            letterSpacing = 1.0.sp,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Spacer(Modifier.size(2.dp))
-        Text(
-            value,
-            fontFamily = ManticlawMono,
-            fontSize = 17.sp,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onBackground,
         )
     }
 }

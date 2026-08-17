@@ -283,7 +283,12 @@ fun SkillsScreen(
             containerColor = MaterialTheme.colorScheme.background,
             modifier = Modifier.border(0.5.dp, MaterialTheme.colorScheme.outlineVariant),
             title = {
-                Text("Install Skill from URL", fontFamily = ManticlawMono, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                Text(
+                    "Install Skill from URL",
+                    fontFamily = ManticlawMono,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Bold
+                )
             },
             text = {
                 Column {

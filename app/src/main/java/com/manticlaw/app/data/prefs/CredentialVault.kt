@@ -1,8 +1,6 @@
 package com.manticlaw.app.data.prefs
 
-import android.content.Context
 import android.util.Log
-import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -18,7 +16,6 @@ import javax.inject.Singleton
  */
 @Singleton
 class CredentialVault @Inject constructor(
-    @ApplicationContext private val ctx: Context,
     private val secureStorage: SecureStorage,
 ) {
     companion object {

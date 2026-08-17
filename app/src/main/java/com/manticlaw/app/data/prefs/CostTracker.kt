@@ -154,7 +154,8 @@ class CostTracker @Inject constructor(
             if (ratesFile.exists()) {
                 val text = ratesFile.readText()
                 val decoded = json.decodeFromString(
-                    ListSerializer(ProviderRate.serializer()), text
+                    ListSerializer(ProviderRate.serializer()),
+                    text
                 )
                 // LOAD-MERGE RACE: setRate() can run before this async load
                 // completes. Merging (in-memory wins) instead of overwriting
@@ -190,8 +191,10 @@ class CostTracker @Inject constructor(
     private fun sweepTmpFiles() {
         runCatching {
             ctx.filesDir.listFiles().orEmpty()
-                .filter { it.isFile && it.name.endsWith(".tmp") &&
-                    (it.name.startsWith("cost_tracker_") || it.name.startsWith("provider_rates_")) }
+                .filter {
+                    it.isFile && it.name.endsWith(".tmp") &&
+                        (it.name.startsWith("cost_tracker_") || it.name.startsWith("provider_rates_"))
+                }
                 .forEach { it.delete() }
         }
     }

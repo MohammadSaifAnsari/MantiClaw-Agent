@@ -134,7 +134,7 @@ class McpBridgeClient @Inject constructor(
 
     private fun callTool(baseUrl: String, toolName: String, args: JsonObject): String {
         val url = baseUrl.trimEnd('/') + "/tools/call"
-        val body = """{"name": "$toolName", "arguments": ${args}}"""
+        val body = """{"name": "$toolName", "arguments": $args}"""
         val request = Request.Builder()
             .url(url)
             .post(body.toRequestBody("application/json".toMediaType()))

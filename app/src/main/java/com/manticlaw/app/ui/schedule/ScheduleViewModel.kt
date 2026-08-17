@@ -78,15 +78,17 @@ class ScheduleViewModel @Inject constructor(
     // again. The re-arm is idempotent: REPLACE/UPDATE policies just refresh
     // the existing chain link with the same next-occurrence delay. Also heals
     // a dead re-arm chain if a link ever failed to enqueue.
-    private val rearmJob = viewModelScope.launch(Dispatchers.IO) {
-        loadJob.join()
-        for (t in _tasks.value.filter { it.enabled }) {
-            runCatching { schedule(t) }
-                .onSuccess { Log.i(TAG, "startup re-arm OK: ${t.id} (${t.scheduleKind})") }
-                .onFailure {
-                    Log.e(TAG, "startup re-arm FAILED for ${t.id}: ${it.message}", it)
-                    _scheduleErrors.value = "Failed to re-arm '${t.title}': ${it.message}"
-                }
+    init {
+        viewModelScope.launch(Dispatchers.IO) {
+            loadJob.join()
+            for (t in _tasks.value.filter { it.enabled }) {
+                runCatching { schedule(t) }
+                    .onSuccess { Log.i(TAG, "startup re-arm OK: ${t.id} (${t.scheduleKind})") }
+                    .onFailure {
+                        Log.e(TAG, "startup re-arm FAILED for ${t.id}: ${it.message}", it)
+                        _scheduleErrors.value = "Failed to re-arm '${t.title}': ${it.message}"
+                    }
+            }
         }
     }
 

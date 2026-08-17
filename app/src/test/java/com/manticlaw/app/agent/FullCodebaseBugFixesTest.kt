@@ -6,7 +6,6 @@ import com.manticlaw.app.logging.PiiMasker
 import com.manticlaw.app.memory.MultiTierMemory
 import org.junit.Assert.*
 import org.junit.Test
-import java.io.File
 
 /**
  * Regression tests for codebase bug fixes:
@@ -14,7 +13,6 @@ import java.io.File
  * 1. AppGuardrail keyword matching (avoids false-positive blocks on video player & career apps)
  * 2. EpisodeRecorder fingerprinting (strips dynamic status bar clock and battery %)
  * 3. MultiTierMemory PII masking in addTask
- * 4. DatabaseBackupManager deleteBackup path containment (case-insensitive)
  */
 class FullCodebaseBugFixesTest {
 
@@ -50,27 +48,5 @@ class FullCodebaseBugFixesTest {
 
         assertEquals(1, retrieved.size)
         assertFalse("Task memory content must be PII-masked", retrieved[0].content.contains("sk-12345678901234567890"))
-    }
-
-    @Test
-    fun testDatabaseBackupManagerDeleteBackupPathContainment() {
-        val tempDir = File(
-            System.getProperty("java.io.tmpdir"),
-            "backup_test_${System.currentTimeMillis()}"
-        ).apply { mkdirs() }
-        try {
-            val backupDir = File(tempDir, "backups").apply { mkdirs() }
-            val targetFile = File(backupDir, "manticlaw_20260810.db.enc").apply { writeText("encrypted_data") }
-
-            val canonicalBackupDir = backupDir.canonicalFile
-            val canonicalTarget = targetFile.canonicalFile
-
-            val isContained = canonicalTarget.canonicalPath.startsWith(canonicalBackupDir.canonicalPath, ignoreCase = true) ||
-                canonicalTarget.parentFile?.canonicalFile?.path?.equals(canonicalBackupDir.path, ignoreCase = true) == true
-
-            assertTrue("Backup file must be contained within backup directory", isContained)
-        } finally {
-            tempDir.deleteRecursively()
-        }
     }
 }

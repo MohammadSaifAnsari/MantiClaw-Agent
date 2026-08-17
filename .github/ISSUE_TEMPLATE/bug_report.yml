@@ -1,0 +1,72 @@
+name: Bug report
+description: Report a bug in Manticlaw
+title: "[Bug]: "
+labels: [bug, triage]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to fill out this bug report. Please include as much detail as possible — Manticlaw's behavior depends heavily on device, Android version, and the LLM provider in use.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Describe the bug and what you expected to happen.
+      placeholder: The agent got stuck in a loop and never tapped the search field...
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      description: The exact prompt(s) you gave the agent and what you did.
+      placeholder: |
+        1. Opened the app and granted accessibility
+        2. Asked "open WhatsApp and send a message"
+        3. ...
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device & Android version
+      description: e.g. Pixel 8, Android 15 (API 35)
+    validations:
+      required: true
+  - type: dropdown
+    id: provider
+    attributes:
+      label: LLM / VLM provider
+      description: Which AI provider were you using when the bug occurred?
+      options:
+        - OpenAI-compatible (OpenRouter, OpenAI, etc.)
+        - Google Gemini
+        - On-device LiteRT (local model)
+        - Not applicable
+    validations:
+      required: true
+  - type: dropdown
+    id: build
+    attributes:
+      label: Build
+      options:
+        - Debug APK from CI (latest)
+        - Self-built
+        - Release
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs / screenshots
+      description: Paste relevant logcat output (agent session logs, crashes) or attach screenshots. Redact any personal information — the agent processes real screen content.
+      render: shell
+  - type: checkboxes
+    id: terms
+    attributes:
+      label: Checklist
+      options:
+        - label: I searched existing issues for this bug
+          required: true
+        - label: I redacted personal data from logs and screenshots
+          required: true

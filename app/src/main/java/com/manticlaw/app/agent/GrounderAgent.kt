@@ -1,7 +1,5 @@
 package com.manticlaw.app.agent
 
-import android.graphics.Point
-import android.graphics.Rect
 import android.util.Log
 import com.manticlaw.app.agent.tools.DeviceScheduler
 import com.manticlaw.app.vision.GridOverlay
@@ -62,10 +60,13 @@ class GrounderAgent @Inject constructor(
             val match = somElements.firstOrNull { el ->
                 val label = el.label.lowercase()
                 label.contains(targetLower) || targetLower.contains(label) ||
-                        (targetLower.startsWith("[") && targetLower.contains(el.id.toString()))
+                    (targetLower.startsWith("[") && targetLower.contains(el.id.toString()))
             }
             if (match != null) {
-                Log.d(TAG, "Grounded '$targetDescription' via Set-of-Marks -> element [${match.id}] (${match.center.x}, ${match.center.y})")
+                Log.d(
+                    TAG,
+                    "Grounded '$targetDescription' via Set-of-Marks -> element [${match.id}] (${match.center.x}, ${match.center.y})"
+                )
                 return GroundingResult(
                     x = match.center.x,
                     y = match.center.y,
@@ -113,7 +114,10 @@ class GrounderAgent @Inject constructor(
                     val gridRef = "${gridMatch.groupValues[1]}${gridMatch.groupValues[2]}"
                     val coords = GridOverlay.gridToPixel(gridRef, screenWidth, screenHeight)
                     if (coords != null) {
-                        Log.d(TAG, "Grounded '$targetDescription' via VLM Grid reference $gridRef -> (${coords.first}, ${coords.second})")
+                        Log.d(
+                            TAG,
+                            "Grounded '$targetDescription' via VLM Grid reference $gridRef -> (${coords.first}, ${coords.second})"
+                        )
                         return GroundingResult(
                             x = coords.first,
                             y = coords.second,

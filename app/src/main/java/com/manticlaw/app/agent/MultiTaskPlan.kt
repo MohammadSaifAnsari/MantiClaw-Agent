@@ -10,9 +10,9 @@ import kotlinx.serialization.Serializable
 data class SubTask(
     val id: String,
     val goal: String,
-    val targetApp: String? = null,              // Target Android package name (e.g. "com.taobao.taobao")
+    val targetApp: String? = null, // Target Android package name (e.g. "com.taobao.taobao")
     val extractVars: List<String> = emptyList(), // Variables to extract from this task (e.g. ["cameraModel", "price"])
-    val injectVars: List<String> = emptyList(),  // Variables from previous tasks to inject (e.g. ["cameraModel"])
+    val injectVars: List<String> = emptyList(), // Variables from previous tasks to inject (e.g. ["cameraModel"])
     val isDone: Boolean = false,
     val extractedData: Map<String, String> = emptyMap(),
 )

@@ -134,8 +134,11 @@ class ChatViewModel @Inject constructor(
      * agent history stay separate (see [setPureChatMode]).
      */
     private fun currentSessionMode(): com.manticlaw.app.data.model.SessionMode =
-        if (_isPureChatMode.value) com.manticlaw.app.data.model.SessionMode.CHAT
-        else com.manticlaw.app.data.model.SessionMode.AGENT
+        if (_isPureChatMode.value) {
+            com.manticlaw.app.data.model.SessionMode.CHAT
+        } else {
+            com.manticlaw.app.data.model.SessionMode.AGENT
+        }
 
     fun togglePureChatMode() {
         setPureChatMode(!_isPureChatMode.value)
@@ -764,7 +767,6 @@ class ChatViewModel @Inject constructor(
 
     override fun onCleared() {
         Log.d(TAG, "ChatViewModel cleared")
-        super.onCleared()
         ttsManager.stop()
         if (_isRecording.value) {
             runCatching { audioRecorder.stop() }

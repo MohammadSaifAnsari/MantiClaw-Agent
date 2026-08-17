@@ -11,10 +11,10 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 enum class MilestoneCheckType {
-    OCR_TEXT,         // screen OCR contains expectedValue string
-    ELEMENT_PRESENT,  // accessibility tree has element with expectedValue text
-    LLM_SEMANTIC,     // VLM confirms expectedValue description
-    SCREEN_CONTAINS   // raw observation string contains expectedValue
+    OCR_TEXT, // screen OCR contains expectedValue string
+    ELEMENT_PRESENT, // accessibility tree has element with expectedValue text
+    LLM_SEMANTIC, // VLM confirms expectedValue description
+    SCREEN_CONTAINS // raw observation string contains expectedValue
 }
 
 data class TaskMilestone(
@@ -96,7 +96,7 @@ class BenchmarkRunner @Inject constructor(
                     val snap = deviceScheduler.snapshotBlocking()
                     val ocrText = ocrTool.readScreenText()
                     snap.contains(milestone.expectedValue, ignoreCase = true) ||
-                            ocrText.contains(milestone.expectedValue, ignoreCase = true)
+                        ocrText.contains(milestone.expectedValue, ignoreCase = true)
                 }
 
                 MilestoneCheckType.LLM_SEMANTIC -> {

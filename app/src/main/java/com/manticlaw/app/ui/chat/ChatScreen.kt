@@ -59,8 +59,6 @@ import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.Mic
 import androidx.compose.material.icons.outlined.Public
 import androidx.compose.material.icons.outlined.Refresh
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material.icons.outlined.Stop
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
@@ -318,7 +316,11 @@ fun ChatScreen(
             }
         )
         ManticlawDivider()
-        var isA11yOn by remember { mutableStateOf(com.manticlaw.app.service.ManticlawAccessibilityService.isEnabled(ctx)) }
+        var isA11yOn by remember {
+            mutableStateOf(
+                com.manticlaw.app.service.ManticlawAccessibilityService.isEnabled(ctx)
+            )
+        }
         var isOverlayOn by remember { mutableStateOf(android.provider.Settings.canDrawOverlays(ctx)) }
         androidx.lifecycle.compose.LifecycleResumeEffect(Unit) {
             isA11yOn = com.manticlaw.app.service.ManticlawAccessibilityService.isEnabled(ctx)
@@ -1487,7 +1489,13 @@ private fun Composer(
                             },
                             border = BorderStroke(
                                 if (webSearchMode) 1.2.dp else 0.8.dp,
-                                if (webSearchMode) Color(0xFF2563EB) else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)
+                                if (webSearchMode) {
+                                    Color(
+                                        0xFF2563EB
+                                    )
+                                } else {
+                                    MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)
+                                }
                             ),
                             modifier = Modifier.height(32.dp)
                         ) {
@@ -1498,7 +1506,13 @@ private fun Composer(
                                 Icon(
                                     imageVector = Icons.Outlined.Public,
                                     contentDescription = null,
-                                    tint = if (webSearchMode) Color(0xFF2563EB) else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    tint = if (webSearchMode) {
+                                        Color(
+                                            0xFF2563EB
+                                        )
+                                    } else {
+                                        MaterialTheme.colorScheme.onSurfaceVariant
+                                    },
                                     modifier = Modifier.size(15.dp)
                                 )
                                 Spacer(Modifier.width(6.dp))
@@ -1507,7 +1521,13 @@ private fun Composer(
                                     fontFamily = ManticlawMono,
                                     fontSize = 12.sp,
                                     fontWeight = if (webSearchMode) FontWeight.Bold else FontWeight.Medium,
-                                    color = if (webSearchMode) Color(0xFF2563EB) else MaterialTheme.colorScheme.onSurfaceVariant
+                                    color = if (webSearchMode) {
+                                        Color(
+                                            0xFF2563EB
+                                        )
+                                    } else {
+                                        MaterialTheme.colorScheme.onSurfaceVariant
+                                    }
                                 )
                             }
                         }

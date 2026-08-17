@@ -35,6 +35,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -48,7 +49,6 @@ import com.manticlaw.app.ui.components.ManticlawDivider
 import com.manticlaw.app.ui.components.ManticlawTopBar
 import java.text.SimpleDateFormat
 import java.util.Date
-import java.util.Locale
 
 @Composable
 fun ProactiveTriggersScreen(
@@ -66,7 +66,13 @@ fun ProactiveTriggersScreen(
 
         AlertDialog(
             onDismissRequest = { showAddDialog = false },
-            title = { Text("New Proactive Trigger (ClawMate)", fontFamily = ManticlawMono, fontWeight = FontWeight.Bold) },
+            title = {
+                Text(
+                    "New Proactive Trigger (ClawMate)",
+                    fontFamily = ManticlawMono,
+                    fontWeight = FontWeight.Bold
+                )
+            },
             text = {
                 Column {
                     OutlinedTextField(
@@ -82,7 +88,13 @@ fun ProactiveTriggersScreen(
                         value = description,
                         onValueChange = { description = it },
                         label = { Text("Description", fontFamily = ManticlawMono, fontSize = 12.sp) },
-                        placeholder = { Text("Check calendar and open ride-hailing app", fontFamily = ManticlawMono, fontSize = 11.sp) },
+                        placeholder = {
+                            Text(
+                                "Check calendar and open ride-hailing app",
+                                fontFamily = ManticlawMono,
+                                fontSize = 11.sp
+                            )
+                        },
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true
                     )
@@ -91,7 +103,13 @@ fun ProactiveTriggersScreen(
                         value = goalTemplate,
                         onValueChange = { goalTemplate = it },
                         label = { Text("Agent Goal Template", fontFamily = ManticlawMono, fontSize = 12.sp) },
-                        placeholder = { Text("Check my calendar for first meeting and book a ride if before 9 AM", fontFamily = ManticlawMono, fontSize = 11.sp) },
+                        placeholder = {
+                            Text(
+                                "Check my calendar for first meeting and book a ride if before 9 AM",
+                                fontFamily = ManticlawMono,
+                                fontSize = 11.sp
+                            )
+                        },
                         modifier = Modifier.fillMaxWidth(),
                         maxLines = 4
                     )
@@ -122,7 +140,11 @@ fun ProactiveTriggersScreen(
             onOpenDrawer = onOpenDrawer,
             actions = {
                 IconButton(onClick = { showAddDialog = true }) {
-                    Icon(Icons.Default.Add, contentDescription = "Add Trigger", tint = MaterialTheme.colorScheme.primary)
+                    Icon(
+                        Icons.Default.Add,
+                        contentDescription = "Add Trigger",
+                        tint = MaterialTheme.colorScheme.primary
+                    )
                 }
             }
         )
@@ -207,7 +229,10 @@ fun ProactiveTriggersScreen(
                         )
 
                         trigger.lastFiredAt?.let { lastTime ->
-                            val dateStr = SimpleDateFormat("MMM dd HH:mm", Locale.getDefault()).format(Date(lastTime))
+                            val dateStr = SimpleDateFormat(
+                                "MMM dd HH:mm",
+                                LocalLocale.current.platformLocale
+                            ).format(Date(lastTime))
                             Text(
                                 text = "Last fired: $dateStr",
                                 fontFamily = ManticlawMono,

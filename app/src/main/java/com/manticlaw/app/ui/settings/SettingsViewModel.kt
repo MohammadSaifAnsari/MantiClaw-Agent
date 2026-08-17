@@ -14,7 +14,6 @@ import com.manticlaw.app.gateway.ChannelSender
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -22,6 +21,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.buildJsonObject
@@ -572,7 +572,10 @@ class SettingsViewModel @Inject constructor(
             val text = context.contentResolver.openInputStream(uri)?.use { stream ->
                 stream.bufferedReader().readText()
             } ?: return@withContext false
-            val targetDir = File(context.getExternalFilesDir(null) ?: context.filesDir, ".xmanticlaw").apply { mkdirs() }
+            val targetDir = File(
+                context.getExternalFilesDir(null) ?: context.filesDir,
+                ".xmanticlaw"
+            ).apply { mkdirs() }
             val targetFile = File(targetDir, "xmanticlaw.json")
             targetFile.writeText(text)
             importConfig()

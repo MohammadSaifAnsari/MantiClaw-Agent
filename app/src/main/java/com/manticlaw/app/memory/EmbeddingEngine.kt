@@ -13,7 +13,7 @@ import kotlin.math.sqrt
  * approximation used by [SemanticSearchEngine] / [VectorSearchIndex] whenever
  * a compatible embedding model is present.
  *
- * Model contract (see assets/models/README.md → "Embedding models"): drop a
+ * Model contract (see README.md → "On-device models"): drop a
  * `.tflite` sentence-embedding model into assets/models and it is picked up
  * automatically at [DEFAULT_MODEL]. Two input signatures are supported,
  * auto-detected by probing the model's input tensors:

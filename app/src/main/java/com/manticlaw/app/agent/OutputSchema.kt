@@ -61,7 +61,7 @@ Output the JSON object on a NEW LINE, enclosed in triple backticks:
 
 ${if (strict) "Include ONLY the fields listed above. Do not add extra fields." else "You may include additional fields."}
 ==================================
-""".trimIndent()
+        """.trimIndent()
     }
 
     /**

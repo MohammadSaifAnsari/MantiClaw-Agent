@@ -54,7 +54,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -70,6 +69,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -79,8 +79,8 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import com.manticlaw.app.core.theme.Motion
 import com.manticlaw.app.core.theme.ManticlawMono
+import com.manticlaw.app.core.theme.Motion
 import com.manticlaw.app.service.ManticlawAccessibilityService
 import com.manticlaw.app.ui.chat.ChatScreen
 import com.manticlaw.app.ui.chat.ChatViewModel
@@ -372,12 +372,16 @@ fun ManticlawApp(deepLinkHandler: com.manticlaw.app.deeplink.DeepLinkHandler? = 
                 }
                 composable(Routes.APP_CARDS_ROUTE) {
                     FadeInScreen {
-                        com.manticlaw.app.ui.skills.AppCardsScreen(onOpenDrawer = { scope.launch { drawerState.open() } })
+                        com.manticlaw.app.ui.skills.AppCardsScreen(
+                            onOpenDrawer = { scope.launch { drawerState.open() } }
+                        )
                     }
                 }
                 composable(Routes.TRIGGERS_ROUTE) {
                     FadeInScreen {
-                        com.manticlaw.app.ui.triggers.ProactiveTriggersScreen(onOpenDrawer = { scope.launch { drawerState.open() } })
+                        com.manticlaw.app.ui.triggers.ProactiveTriggersScreen(
+                            onOpenDrawer = { scope.launch { drawerState.open() } }
+                        )
                     }
                 }
                 composable(Routes.DIAGNOSTICS_ROUTE) {

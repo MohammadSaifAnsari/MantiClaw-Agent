@@ -17,7 +17,7 @@ import android.graphics.Typeface
 object GridOverlay {
 
     private val COLUMN_LABELS = ('A'..'J').map { it.toString() }
-    private const val GRID_ALPHA = 40   // 0-255, ~16% opacity for grid lines
+    private const val GRID_ALPHA = 40 // 0-255, ~16% opacity for grid lines
     private const val LABEL_ALPHA = 180 // labels more visible
 
     /**

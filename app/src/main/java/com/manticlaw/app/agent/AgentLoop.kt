@@ -52,8 +52,6 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonElement
-import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
@@ -212,9 +210,9 @@ private val MEDIA_PLAYBACK_TERMS = setOf(
  * needs the LLM to decide when to stop).
  */
 internal data class ScrollRequest(
-    val appName: String?,      // feed app to open first (null = scroll current screen)
-    val durationSeconds: Int,  // bounded 1..300
-    val direction: String,     // "up" or "down"
+    val appName: String?, // feed app to open first (null = scroll current screen)
+    val durationSeconds: Int, // bounded 1..300
+    val direction: String, // "up" or "down"
 )
 
 /**
@@ -278,7 +276,8 @@ internal fun parseScreenshotRequest(prompt: String): Boolean {
     val p = prompt.trim()
     if (p.isEmpty() || p.length > 80) return false
     val core = p.trimEnd(' ', '.', '!', '?', '\n', '\t')
-    if (core.contains(" and ") || core.contains(" then ") || core.contains(", ") || core.contains(" to ")) return false
+    val body = if (core.startsWith("hey,")) core.removePrefix("hey,").trimStart() else core
+    if (body.contains(" and ") || body.contains(" then ") || body.contains(", ") || body.contains(" to ")) return false
     return SCREENSHOT_REQUEST_REGEX.matches(core)
 }
 
@@ -296,7 +295,8 @@ internal fun parseNavigationRequest(prompt: String): String? {
     val p = prompt.trim()
     if (p.isEmpty() || p.length > 40) return null
     val core = p.trimEnd(' ', '.', '!', '?', '\n', '\t')
-    if (core.contains(" and ") || core.contains(" then ") || core.contains(", ")) return null
+    val body = if (core.startsWith("hey,")) core.removePrefix("hey,").trimStart() else core
+    if (body.contains(" and ") || body.contains(" then ") || body.contains(", ")) return null
     val m = NAVIGATION_REQUEST_REGEX.matchEntire(core) ?: return null
     val target = m.groupValues[1].lowercase()
     return if (target == "back" || target == "home") target else null
@@ -1141,7 +1141,6 @@ class AgentLoop @Inject constructor(
             // loop iteration.
             if (plannerDeferred == null) {
                 plannerDeferred = startPlannerForStep1(
-                    sessionId = sessionId,
                     prompt = prompt,
                     step = step,
                     observation = observation,
@@ -1805,7 +1804,6 @@ class AgentLoop @Inject constructor(
                     step = step,
                     prompt = prompt,
                     observation = observation,
-                    tc = tc,
                     call = call,
                     stuckCount = stuckCount,
                     cfg = cfg,
@@ -1833,7 +1831,14 @@ class AgentLoop @Inject constructor(
                     }.getOrNull()
                     if (replanned != null) {
                         plannerPlan = replanned
-                        recordUsage(sessionId, estimateUsage(LlmClient.Message("system", "planner"), listOf(LlmClient.Message("user", "$prompt\n$observation\n$failureReason")), planner.renderForPrompt(replanned).orEmpty()))
+                        recordUsage(
+                            sessionId,
+                            estimateUsage(
+                                LlmClient.Message("system", "planner"),
+                                listOf(LlmClient.Message("user", "$prompt\n$observation\n$failureReason")),
+                                planner.renderForPrompt(replanned).orEmpty()
+                            )
+                        )
                         runCatchingCancellable { planRepo.save(sessionId, plannerPlan!!) }
                         logger.logInfo(
                             sessionId,
@@ -2042,12 +2047,12 @@ class AgentLoop @Inject constructor(
     }
 
 /**
- * TIMED-SCROLL GATE: returns true when [prompt] is an exact timed-scroll
- * request and the fast path handled it (launching the app if named, then
- * running the zero-LLM scroll loop). Returns false when the prompt is not a
- * scroll request, or when a named app could not be launched (the caller then
- * falls through to the LLM loop, which sees the launch failure and recovers).
- */
+     * TIMED-SCROLL GATE: returns true when [prompt] is an exact timed-scroll
+     * request and the fast path handled it (launching the app if named, then
+     * running the zero-LLM scroll loop). Returns false when the prompt is not a
+     * scroll request, or when a named app could not be launched (the caller then
+     * falls through to the LLM loop, which sees the launch failure and recovers).
+     */
     private suspend fun tryTimedScrollFastPath(sessionId: String, prompt: String): Boolean {
         val req = parseScrollRequest(prompt) ?: return false
         val app = req.appName
@@ -2069,12 +2074,12 @@ class AgentLoop @Inject constructor(
     }
 
 /**
- * TIMED-SCROLL LOOP: deterministic, zero-LLM scrolling for the "scroll X for
- * N seconds" fast path. Swipes the feed every [TIMED_SCROLL_INTERVAL_MS] until
- * the requested duration elapses, the user stops, or the screen rejects too
- * many consecutive gestures (a11y service disconnected). Records one step and
- * one completed message; no tokens are consumed.
- */
+     * TIMED-SCROLL LOOP: deterministic, zero-LLM scrolling for the "scroll X for
+     * N seconds" fast path. Swipes the feed every [TIMED_SCROLL_INTERVAL_MS] until
+     * the requested duration elapses, the user stops, or the screen rejects too
+     * many consecutive gestures (a11y service disconnected). Records one step and
+     * one completed message; no tokens are consumed.
+     */
     private suspend fun runTimedScrollLoop(sessionId: String, req: ScrollRequest, app: String?) {
         _events.tryEmit(Event.StepStarted(sessionId, 1, 1))
         val target = app ?: "the current screen"
@@ -2295,19 +2300,33 @@ class AgentLoop @Inject constructor(
             appendLine("===========================")
             appendLine()
         }
-        appendLine("You are Manticlaw, an advanced AI search assistant grounded in live web data (like ChatGPT Search and Perplexity).")
+        appendLine(
+            "You are Manticlaw, an advanced AI search assistant grounded in live web data (like ChatGPT Search and Perplexity)."
+        )
         appendLine("You are in WEB SEARCH mode.")
         appendLine(
             "A live real-time web search for the user's query was ALREADY executed and its results are in the conversation as the tool result immediately above."
         )
         appendLine()
         appendLine("CRITICAL INSTRUCTIONS FOR DELIVERING A TOP-TIER AI SEARCH EXPERIENCE:")
-        appendLine("1. Comprehensive Written Summaries & Synthesis: Directly answer the user's question with substantive, well-written paragraphs and bulleted takeaways based on the search results. When asked for news or current events, summarize the actual news stories, developments, and headlines in full detail. NEVER just output a list of news portal links, homepages, or generic links. Always write out the content.")
-        appendLine("2. Clear Markdown Structure: Group news and findings into clean sections using Markdown headers (##, ###), bullet points, and bold keywords.")
-        appendLine("3. Inline Clickable Citations: Wherever you present facts or claims from a search result, cite the source inline using clickable Markdown links in the format [Source Name](URL).")
-        appendLine("4. Sources Section: Conclude the response with a '### Sources' section listing the referenced source articles as clickable bullet points: - [Article Title](URL).")
-        appendLine("5. Tone & Style: Be objective, concise, and direct. Do not include conversational filler like 'Based on the search results...'—dive straight into the structured written findings.")
-        appendLine("6. Fallback: If the search results returned an error or are empty, explicitly state that live search was unavailable and provide the best available answer from knowledge.")
+        appendLine(
+            "1. Comprehensive Written Summaries & Synthesis: Directly answer the user's question with substantive, well-written paragraphs and bulleted takeaways based on the search results. When asked for news or current events, summarize the actual news stories, developments, and headlines in full detail. NEVER just output a list of news portal links, homepages, or generic links. Always write out the content."
+        )
+        appendLine(
+            "2. Clear Markdown Structure: Group news and findings into clean sections using Markdown headers (##, ###), bullet points, and bold keywords."
+        )
+        appendLine(
+            "3. Inline Clickable Citations: Wherever you present facts or claims from a search result, cite the source inline using clickable Markdown links in the format [Source Name](URL)."
+        )
+        appendLine(
+            "4. Sources Section: Conclude the response with a '### Sources' section listing the referenced source articles as clickable bullet points: - [Article Title](URL)."
+        )
+        appendLine(
+            "5. Tone & Style: Be objective, concise, and direct. Do not include conversational filler like 'Based on the search results...'—dive straight into the structured written findings."
+        )
+        appendLine(
+            "6. Fallback: If the search results returned an error or are empty, explicitly state that live search was unavailable and provide the best available answer from knowledge."
+        )
     }
 
     internal suspend fun buildGameSystemPrompt(attachedImageDesc: String? = null): String = buildString {
@@ -2338,11 +2357,21 @@ class AgentLoop @Inject constructor(
         appendLine("- take_photo / ocr_read_screen: extra vision help when needed")
         appendLine()
         appendLine("Rules:")
-        appendLine("- Play the game: plan a move from the VLM description, execute ONE gesture per turn, then observe the new screen.")
-        appendLine("- Swipes and repeated taps are normal in games — do NOT apologize or stop just because the screen looks similar.")
-        appendLine("- Use drag/swipe gestures for tile/ball/obstacle games and precise taps for button games (piano tiles, 2048 arrows).")
-        appendLine("- Never call done while the game is still playable. Call done ONLY when the game is over (game over screen, no moves left) and put a short summary in the 'thought' field.")
-        appendLine("- If the VLM description shows a menu, ad, or 'play' button, tap the correct button to start/continue the game.")
+        appendLine(
+            "- Play the game: plan a move from the VLM description, execute ONE gesture per turn, then observe the new screen."
+        )
+        appendLine(
+            "- Swipes and repeated taps are normal in games — do NOT apologize or stop just because the screen looks similar."
+        )
+        appendLine(
+            "- Use drag/swipe gestures for tile/ball/obstacle games and precise taps for button games (piano tiles, 2048 arrows)."
+        )
+        appendLine(
+            "- Never call done while the game is still playable. Call done ONLY when the game is over (game over screen, no moves left) and put a short summary in the 'thought' field."
+        )
+        appendLine(
+            "- If the VLM description shows a menu, ad, or 'play' button, tap the correct button to start/continue the game."
+        )
         appendLine("- Be concise. No markdown in replies.")
     }
 
@@ -2404,7 +2433,9 @@ class AgentLoop @Inject constructor(
         if (userPrefs.isNotEmpty()) {
             append(userProfileStore.formatForPrompt(userPrefs))
         }
-        val experiences = fgPkg?.let { pkg -> runCatching { experienceStore.findSimilar(prompt, pkg) }.getOrDefault(emptyList()) } ?: emptyList()
+        val experiences = fgPkg?.let { pkg -> runCatching {
+            experienceStore.findSimilar(prompt, pkg)
+        }.getOrDefault(emptyList()) } ?: emptyList()
         if (experiences.isNotEmpty()) {
             append(experienceStore.formatForPrompt(experiences))
         }
@@ -2621,6 +2652,7 @@ class AgentLoop @Inject constructor(
      * stored; entries that fail on replay are evicted immediately.
      */
     private val actionMemo = java.util.concurrent.ConcurrentHashMap<String, MutableMap<String, Pair<String, String>>>()
+
     /** Cap counter: [MAX_MEMO_REPLAYS_PER_SESSION] per session. */
     private val memoReplayCounts = java.util.concurrent.ConcurrentHashMap<String, Int>()
 
@@ -2632,6 +2664,7 @@ class AgentLoop @Inject constructor(
      */
     private val skillMatchCache =
         java.util.concurrent.ConcurrentHashMap<String, Pair<String, com.manticlaw.app.data.model.Skill?>>()
+
     /** Cap counter: [MAX_SKILL_REPLAYS_PER_SESSION] full-trajectory replays per session. */
     private val skillReplayCounts = java.util.concurrent.ConcurrentHashMap<String, Int>()
 
@@ -2874,7 +2907,14 @@ class AgentLoop @Inject constructor(
         val text = result.text.trim()
         check(text.isNotBlank()) { "summarizer returned empty text" }
         // COST-TRACKING: funnel the summarizer's tokens (previously untracked).
-        recordUsage(sessionId, estimateUsage(LlmClient.Message("system", "running summary"), listOf(LlmClient.Message("user", input)), text))
+        recordUsage(
+            sessionId,
+            estimateUsage(
+                LlmClient.Message("system", "running summary"),
+                listOf(LlmClient.Message("user", input)),
+                text
+            )
+        )
         compactionState[sessionId] = aged.size to text
         return "[SUMMARY OF EARLIER CONTEXT]\n$text\n[END SUMMARY]"
     }
@@ -3154,7 +3194,9 @@ class AgentLoop @Inject constructor(
         step: Int,
     ): List<Pair<String, String>> {
         _events.tryEmit(Event.PhaseChanged(sessionId, "Searching the web..."))
-        val query = prompt.trim().removePrefix("search").trim().removePrefix("search for").trim().removePrefix("search the web").trim()
+        val query = prompt.trim().removePrefix(
+            "search"
+        ).trim().removePrefix("search for").trim().removePrefix("search the web").trim()
             .ifBlank { prompt.trim() }
         val isNews = query.contains("news", ignoreCase = true) ||
             query.contains("today", ignoreCase = true) ||
@@ -3314,7 +3356,10 @@ class AgentLoop @Inject constructor(
                     put(android.provider.MediaStore.Images.Media.DISPLAY_NAME, name)
                     put(android.provider.MediaStore.Images.Media.MIME_TYPE, "image/png")
                     if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
-                        put(android.provider.MediaStore.Images.Media.RELATIVE_PATH, android.os.Environment.DIRECTORY_PICTURES + "/Manticlaw")
+                        put(
+                            android.provider.MediaStore.Images.Media.RELATIVE_PATH,
+                            android.os.Environment.DIRECTORY_PICTURES + "/Manticlaw"
+                        )
                         put(android.provider.MediaStore.Images.Media.IS_PENDING, 1)
                     }
                 }
@@ -3540,7 +3585,13 @@ class AgentLoop @Inject constructor(
             }
         }
         return StreamCollectionResult(
-            thoughtBuilder, textBuilder, toolCallArgs, toolCallMeta, realUsage, streamHadToolCall, streamHadText
+            thoughtBuilder,
+            textBuilder,
+            toolCallArgs,
+            toolCallMeta,
+            realUsage,
+            streamHadToolCall,
+            streamHadText
         )
     }
 
@@ -3601,7 +3652,13 @@ class AgentLoop @Inject constructor(
                         put("y", grounded.y)
                         if (origObj?.containsKey("action") != true) put("action", "tap")
                     }.toString()
-                    _events.tryEmit(Event.Thought(sessionId, step, "🎯 GrounderAgent resolved '$targetDesc' to (${grounded.x}, ${grounded.y}) via ${grounded.source.name}"))
+                    _events.tryEmit(
+                        Event.Thought(
+                            sessionId,
+                            step,
+                            "🎯 GrounderAgent resolved '$targetDesc' to (${grounded.x}, ${grounded.y}) via ${grounded.source.name}"
+                        )
+                    )
                 }
             }
         }
@@ -3645,7 +3702,7 @@ class AgentLoop @Inject constructor(
                                 Event.Thought(
                                     sessionId,
                                     step,
-                                    "🎯 Snap: (${rawX},${rawY}) hit no clickable element — snapped to '${nearest.label}' (${nearest.x}, ${nearest.y})"
+                                    "🎯 Snap: ($rawX,$rawY) hit no clickable element — snapped to '${nearest.label}' (${nearest.x}, ${nearest.y})"
                                 )
                             )
                         }
@@ -3789,7 +3846,11 @@ class AgentLoop @Inject constructor(
             val st = stepsList[i]
             if (!isScreenModifyingTool(st.tool, st.args)) {
                 // Guidance-only or unverifiable step — stop replay to stay safe.
-                logger.logInfo(sessionId, step, "skill-replay: step ${i + 1} tool '${st.tool}' not replayable — aborting")
+                logger.logInfo(
+                    sessionId,
+                    step,
+                    "skill-replay: step ${i + 1} tool '${st.tool}' not replayable — aborting"
+                )
                 return false
             }
             val replayTc = com.manticlaw.app.data.model.LlmToolCall(
@@ -3859,9 +3920,13 @@ class AgentLoop @Inject constructor(
         val initObs = scheduler.snapshot()
         val shortcut = actTreeCache.findShortcut(initObs, prompt, fgPkg)
         if (shortcut != null && shortcut.isNotEmpty()) {
-            _events.tryEmit(Event.Thought(sessionId, 0, "⚡ ActTree Cache HIT: Replaying ${shortcut.size} verified action steps..."))
+            _events.tryEmit(
+                Event.Thought(sessionId, 0, "⚡ ActTree Cache HIT: Replaying ${shortcut.size} verified action steps...")
+            )
             val replayed = actTreeCache.replayWithVerification(shortcut, sessionId) { s, tool, ok ->
-                _events.tryEmit(Event.PhaseChanged(sessionId, "Replaying cached action $tool (${if (ok) "✓" else "✗"})"))
+                _events.tryEmit(
+                    Event.PhaseChanged(sessionId, "Replaying cached action $tool (${if (ok) "✓" else "✗"})")
+                )
             }
             if (replayed) {
                 finishGoalSuccess(
@@ -3958,7 +4023,6 @@ class AgentLoop @Inject constructor(
         step: Int,
         prompt: String,
         observation: String,
-        tc: com.manticlaw.app.data.model.LlmToolCall,
         call: ToolCall,
         stuckCount: Int,
         cfg: com.manticlaw.app.data.prefs.ModelConfig,
@@ -4096,7 +4160,9 @@ class AgentLoop @Inject constructor(
             }
             val currentSubgoal = plan.nextStep ?: break
             planStepIndex++
-            _events.tryEmit(Event.PhaseChanged(sessionId, "🎯 Subgoal $planStepIndex/${plan.steps.size}: ${currentSubgoal.intent}"))
+            _events.tryEmit(
+                Event.PhaseChanged(sessionId, "🎯 Subgoal $planStepIndex/${plan.steps.size}: ${currentSubgoal.intent}")
+            )
 
             val execResult = executorAgent.executeSubgoal(
                 sessionId = sessionId,
@@ -4130,7 +4196,9 @@ class AgentLoop @Inject constructor(
         }
 
         val finalSummary = plannerOutput.completionSummary
-            ?: if (completedSteps.isNotEmpty()) "Completed subgoals:\n" + completedSteps.joinToString("\n") { "✓ $it" } else "Task completed."
+            ?: if (completedSteps.isNotEmpty()) "Completed subgoals:\n" + completedSteps.joinToString("\n") {
+                "✓ $it"
+            } else "Task completed."
 
         sessions.appendMessage(
             sessionId,
@@ -4263,7 +4331,13 @@ class AgentLoop @Inject constructor(
         if (midTaskMessage != null && tuning.enablePlanner && plan != null) {
             val updatePrompt = "$prompt\n[User updated instruction]: $midTaskMessage"
             val replanned = runCatchingCancellable {
-                planner.replan(cfg, updatePrompt, observation, plan, "User provided updated instruction: $midTaskMessage")
+                planner.replan(
+                    cfg,
+                    updatePrompt,
+                    observation,
+                    plan,
+                    "User provided updated instruction: $midTaskMessage"
+                )
             }.getOrNull()
             if (replanned != null) {
                 plan = replanned
@@ -4286,7 +4360,6 @@ class AgentLoop @Inject constructor(
      * along with the run.
      */
     private suspend fun startPlannerForStep1(
-        sessionId: String,
         prompt: String,
         step: Int,
         observation: String,
@@ -4373,14 +4446,20 @@ class AgentLoop @Inject constructor(
             // the VLM fallback actually runs. A rich tree now costs zero
             // screenshots per step instead of one.
             val perception = hybridPerception.perceive(
-                ScreenCaptureService.latestFrameBytes(), prompt, reusableObservation
+                ScreenCaptureService.latestFrameBytes(),
+                prompt,
+                reusableObservation
             )
             return when (perception) {
                 is com.manticlaw.app.vision.HybridPerception.PerceptionResult.Structured -> {
                     ObservationResult(perception.rawSnapshot, usedVision = false, isLikelyChatOnly = false)
                 }
                 is com.manticlaw.app.vision.HybridPerception.PerceptionResult.Visual -> {
-                    ObservationResult("[HYBRID VISION FALLBACK]\n${perception.vlmDescription}", usedVision = true, isLikelyChatOnly = false)
+                    ObservationResult(
+                        "[HYBRID VISION FALLBACK]\n${perception.vlmDescription}",
+                        usedVision = true,
+                        isLikelyChatOnly = false
+                    )
                 }
             }
         }
@@ -4391,7 +4470,7 @@ class AgentLoop @Inject constructor(
             (
                 gameMode || observation.isBlank() || observation.length < 80 ||
                     observation.contains("accessibility service not connected", ignoreCase = true)
-            )
+                )
         ) {
             _events.tryEmit(Event.PhaseChanged(sessionId, "Vision fallback..."))
             var png: ByteArray? = ScreenCaptureService.latestFrameBytes()
@@ -4452,7 +4531,11 @@ class AgentLoop @Inject constructor(
             }
             is ActionLineParser.ParseResult.Malformed -> {
                 val currentAttempt = malformedCallCount + 1
-                logger.logWarning(sessionId, step, "Malformed action syntax ($currentAttempt/$malformedLimit): ${detailedParse.reason}")
+                logger.logWarning(
+                    sessionId,
+                    step,
+                    "Malformed action syntax ($currentAttempt/$malformedLimit): ${detailedParse.reason}"
+                )
                 if (currentAttempt >= malformedLimit) {
                     FallbackParseOutcome(
                         toolCalls = emptyList(),

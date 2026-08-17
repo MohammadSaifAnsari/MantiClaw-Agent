@@ -4,7 +4,6 @@ import android.content.Intent
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -26,12 +25,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.ui.platform.LocalContext
-import androidx.core.content.FileProvider
-import java.io.File
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -43,9 +36,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.content.FileProvider
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.manticlaw.app.accessibility.AccessibilityDiagnostics
@@ -55,6 +51,9 @@ import com.manticlaw.app.ui.components.ManticlawButton
 import com.manticlaw.app.ui.components.ManticlawDivider
 import com.manticlaw.app.ui.components.ManticlawTopBar
 import kotlinx.coroutines.delay
+import java.io.File
+import java.text.SimpleDateFormat
+import java.util.Date
 
 @Composable
 fun DiagnosticsScreen(
@@ -400,7 +399,7 @@ fun DiagnosticsScreen(
                         )
                         Spacer(Modifier.height(8.dp))
                         trajectories.forEach { meta ->
-                            val dateStr = SimpleDateFormat("MMM dd HH:mm", Locale.getDefault())
+                            val dateStr = SimpleDateFormat("MMM dd HH:mm", LocalLocale.current.platformLocale)
                                 .format(Date(meta.lastModifiedMs))
                             val sizeKb = (meta.sizeBytes / 1024).coerceAtLeast(1)
                             Surface(
@@ -426,7 +425,7 @@ fun DiagnosticsScreen(
                                             color = MaterialTheme.colorScheme.onSurface
                                         )
                                         Text(
-                                            text = "$dateStr · ${meta.stepCount} steps · ${sizeKb} KB",
+                                            text = "$dateStr · ${meta.stepCount} steps · $sizeKb KB",
                                             fontFamily = ManticlawMono,
                                             fontSize = 10.sp,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -448,7 +447,9 @@ fun DiagnosticsScreen(
                                                             putExtra(Intent.EXTRA_STREAM, uri)
                                                             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                                                         }
-                                                        context.startActivity(Intent.createChooser(intent, "Share Trajectory"))
+                                                        context.startActivity(
+                                                            Intent.createChooser(intent, "Share Trajectory")
+                                                        )
                                                     }
                                                 }
                                             },
@@ -497,7 +498,11 @@ fun DiagnosticsScreen(
                         value = benchmarkGoal,
                         onValueChange = { benchmarkGoal = it },
                         label = { Text("Task Goal", fontFamily = ManticlawMono, fontSize = 11.sp) },
-                        placeholder = { Text("Search for product in store", fontFamily = ManticlawMono, fontSize = 10.sp) },
+                        placeholder = { Text(
+                            "Search for product in store",
+                            fontFamily = ManticlawMono,
+                            fontSize = 10.sp
+                        ) },
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true
                     )
@@ -505,7 +510,11 @@ fun DiagnosticsScreen(
                     OutlinedTextField(
                         value = benchmarkText,
                         onValueChange = { benchmarkText = it },
-                        label = { Text("Expected OCR Screen Text (Milestone 1)", fontFamily = ManticlawMono, fontSize = 11.sp) },
+                        label = { Text(
+                            "Expected OCR Screen Text (Milestone 1)",
+                            fontFamily = ManticlawMono,
+                            fontSize = 11.sp
+                        ) },
                         placeholder = { Text("Results / In Stock", fontFamily = ManticlawMono, fontSize = 10.sp) },
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true
@@ -514,7 +523,11 @@ fun DiagnosticsScreen(
                     OutlinedTextField(
                         value = benchmarkElement,
                         onValueChange = { benchmarkElement = it },
-                        label = { Text("Expected A11y Element (Milestone 2)", fontFamily = ManticlawMono, fontSize = 11.sp) },
+                        label = { Text(
+                            "Expected A11y Element (Milestone 2)",
+                            fontFamily = ManticlawMono,
+                            fontSize = 11.sp
+                        ) },
                         placeholder = { Text("Buy Now / Add to Cart", fontFamily = ManticlawMono, fontSize = 10.sp) },
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true

@@ -480,7 +480,13 @@ fun SettingsScreen(
                                 promptValue = newVal
                                 scope.launch { vm.setUi(ui.copy(customSystemPrompt = newVal)) }
                             },
-                            label = { Text("Custom System Instructions", fontFamily = ManticlawMono, fontSize = 12.sp) },
+                            label = {
+                                Text(
+                                    "Custom System Instructions",
+                                    fontFamily = ManticlawMono,
+                                    fontSize = 12.sp
+                                )
+                            },
                             placeholder = {
                                 Text(
                                     "Append custom rules or persona instructions...",
@@ -1248,7 +1254,13 @@ fun SettingsScreen(
                             value = appPkg,
                             onValueChange = { appPkg = it },
                             label = { Text("App Package Name", fontFamily = ManticlawMono, fontSize = 12.sp) },
-                            placeholder = { Text("com.google.android.gm", fontFamily = ManticlawMono, fontSize = 11.sp) },
+                            placeholder = {
+                                Text(
+                                    "com.google.android.gm",
+                                    fontFamily = ManticlawMono,
+                                    fontSize = 11.sp
+                                )
+                            },
                             modifier = Modifier.fillMaxWidth(),
                             singleLine = true
                         )
@@ -1256,7 +1268,13 @@ fun SettingsScreen(
                         androidx.compose.material3.OutlinedTextField(
                             value = fieldName,
                             onValueChange = { fieldName = it },
-                            label = { Text("Field (password, pin, token)", fontFamily = ManticlawMono, fontSize = 12.sp) },
+                            label = {
+                                Text(
+                                    "Field (password, pin, token)",
+                                    fontFamily = ManticlawMono,
+                                    fontSize = 12.sp
+                                )
+                            },
                             modifier = Modifier.fillMaxWidth(),
                             singleLine = true
                         )
@@ -1306,13 +1324,24 @@ fun SettingsScreen(
                             value = mcpUrl,
                             onValueChange = { mcpUrl = it },
                             label = { Text("Server URL", fontFamily = ManticlawMono, fontSize = 12.sp) },
-                            placeholder = { Text("http://192.168.1.100:8000", fontFamily = ManticlawMono, fontSize = 11.sp) },
+                            placeholder = {
+                                Text(
+                                    "http://192.168.1.100:8000",
+                                    fontFamily = ManticlawMono,
+                                    fontSize = 11.sp
+                                )
+                            },
                             modifier = Modifier.fillMaxWidth(),
                             singleLine = true
                         )
                         if (mcpStatus != null) {
                             Spacer(Modifier.height(6.dp))
-                            Text(mcpStatus ?: "", fontFamily = ManticlawMono, fontSize = 11.sp, color = MaterialTheme.colorScheme.primary)
+                            Text(
+                                mcpStatus ?: "",
+                                fontFamily = ManticlawMono,
+                                fontSize = 11.sp,
+                                color = MaterialTheme.colorScheme.primary
+                            )
                         }
                     }
                 },

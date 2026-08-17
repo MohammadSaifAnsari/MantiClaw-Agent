@@ -222,7 +222,7 @@ class AgentLoopAuditFixesTest {
      */
     private data class TypeDispatchResult(val success: Boolean, val stabilized: Boolean)
 
-    private fun dispatchType(text: String, typeSucceeds: Boolean): TypeDispatchResult {
+    private fun dispatchType(typeSucceeds: Boolean): TypeDispatchResult {
         val success = typeSucceeds
         val stabilized = success // mirror of `if (ok) waitForStabilization()`
         return TypeDispatchResult(success, stabilized)
@@ -230,14 +230,14 @@ class AgentLoopAuditFixesTest {
 
     @Test
     fun `FIX-3 successful type triggers stabilization`() {
-        val r = dispatchType("hello", typeSucceeds = true)
+        val r = dispatchType(typeSucceeds = true)
         assertTrue("type must succeed", r.success)
         assertTrue("stabilization must run after successful type", r.stabilized)
     }
 
     @Test
     fun `FIX-3 failed type does not trigger stabilization`() {
-        val r = dispatchType("hello", typeSucceeds = false)
+        val r = dispatchType(typeSucceeds = false)
         assertFalse("type must fail", r.success)
         assertFalse("stabilization must NOT run after failed type", r.stabilized)
     }

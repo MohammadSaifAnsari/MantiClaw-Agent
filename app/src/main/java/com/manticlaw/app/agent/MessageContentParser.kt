@@ -34,6 +34,7 @@ object MessageContentParser {
         Regex("""\{"name"\s*:\s*"[^"]{1,80}"\s*,\s*"arguments"\s*:\s*"((?:[^"\\]|\\.)*)"\s*\}""")
     private val toolCallAnthropicRegex =
         Regex("""(?s)\{"tool"\s*:\s*"[^"]{1,80}"\s*,\s*"input"\s*:\s*\{.*?\}\s*\}""")
+
     // Unclosed openers (mid-stream): once a tool call starts streaming,
     // everything from the opener onward is dropped so the partial JSON/XML
     // never flashes in the streaming bubble.

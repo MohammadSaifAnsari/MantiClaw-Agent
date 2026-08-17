@@ -13,12 +13,14 @@ captures/
 # Keystore
 *.jks
 *.keystore
+debug.keystore
 keystore.properties
+
+# IDE
+.vscode/
 
 # Logs
 *.log
 
-# Firebase config (use google-services.json.template instead)
-# M-4 FIX: the live google-services.json may contain real API keys / project
-# numbers; only the .template should be committed. See plans/firebase-setup-guide.md.
+# Firebase config
 app/google-services.json

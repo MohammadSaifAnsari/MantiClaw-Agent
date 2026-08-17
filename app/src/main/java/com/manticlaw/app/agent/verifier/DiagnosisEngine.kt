@@ -16,7 +16,6 @@ import javax.inject.Singleton
  */
 @Singleton
 class DiagnosisEngine @Inject constructor(
-    private val successMonitor: SuccessMonitor,
     private val vlmClient: VlmClient,
 ) {
     companion object {
@@ -32,7 +31,10 @@ class DiagnosisEngine @Inject constructor(
         screenshotBytes: ByteArray?,
         consecutiveFailures: Int,
     ): FailureDiagnosis {
-        Log.d(TAG, "Diagnosing failure for '${failedAction.name}' (reason: ${verifyResult.reason}, failures: $consecutiveFailures)")
+        Log.d(
+            TAG,
+            "Diagnosing failure for '${failedAction.name}' (reason: ${verifyResult.reason}, failures: $consecutiveFailures)"
+        )
 
         // 1. Fast heuristic path based on deterministic verifyResult reason codes
         when (verifyResult.reason) {

@@ -160,12 +160,7 @@ class HaloOverlayService : Service() {
         private val layoutParams = WindowManager.LayoutParams(
             WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.WRAP_CONTENT,
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
-            } else {
-                @Suppress("DEPRECATION")
-                WindowManager.LayoutParams.TYPE_PHONE
-            },
+            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
                 WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or
                 WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
@@ -648,12 +643,7 @@ class HaloOverlayService : Service() {
         }
 
         private fun triggerHaptic() {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                vibrator?.vibrate(VibrationEffect.createOneShot(30, VibrationEffect.DEFAULT_AMPLITUDE))
-            } else {
-                @Suppress("DEPRECATION")
-                vibrator?.vibrate(30)
-            }
+            vibrator?.vibrate(VibrationEffect.createOneShot(30, VibrationEffect.DEFAULT_AMPLITUDE))
         }
 
         private fun createDotDrawable(color: Int): GradientDrawable {
@@ -699,7 +689,6 @@ class HaloOverlayService : Service() {
             .build()
 
     private fun ensureNotificationChannel() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val nm = getSystemService(NotificationManager::class.java) ?: return
         if (nm.getNotificationChannel(ManticlawApplication.CHANNEL_AGENT) != null) return
         nm.createNotificationChannel(
@@ -744,11 +733,7 @@ class HaloOverlayService : Service() {
             val i = Intent(ctx, HaloOverlayService::class.java)
             if (statusText != null) i.putExtra(EXTRA_STATUS, statusText)
             runCatching {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                    ctx.startForegroundService(i)
-                } else {
-                    ctx.startService(i)
-                }
+                ctx.startForegroundService(i)
             }
         }
 

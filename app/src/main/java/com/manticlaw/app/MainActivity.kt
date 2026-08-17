@@ -48,9 +48,9 @@ import androidx.core.view.WindowCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.manticlaw.app.core.nav.ManticlawApp
-import com.manticlaw.app.core.theme.Motion
 import com.manticlaw.app.core.theme.ManticlawMono
 import com.manticlaw.app.core.theme.ManticlawTheme
+import com.manticlaw.app.core.theme.Motion
 import com.manticlaw.app.deeplink.DeepLinkHandler
 import com.manticlaw.app.deeplink.DeepLinkResult
 import com.manticlaw.app.service.ScreenCaptureService

@@ -331,7 +331,6 @@ class ScreenCaptureService : Service() {
     }
 
     private fun ensureNotificationChannel() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val nm = getSystemService(NotificationManager::class.java) ?: return
         val existing = nm.getNotificationChannel(ManticlawApplication.CHANNEL_AGENT)
         if (existing != null) return
@@ -375,11 +374,7 @@ class ScreenCaptureService : Service() {
                 putExtra(EXTRA_RESULT_DATA, resultData)
             }
             runCatching {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                    ctx.startForegroundService(i)
-                } else {
-                    ctx.startService(i)
-                }
+                ctx.startForegroundService(i)
             }.onFailure { e ->
                 Log.e(TAG, "Failed to start ScreenCaptureService: ${e.message}", e)
             }

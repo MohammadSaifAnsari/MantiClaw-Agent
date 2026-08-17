@@ -1,0 +1,37 @@
+name: Feature request
+description: Suggest an idea for Manticlaw
+title: "[Feature]: "
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for suggesting a feature! If it relates to app-specific automation, consider writing a **skill** instead — skills are markdown files under `app/src/main/assets/skills/<id>/SKILL.md` that teach the agent how to automate an app. See CONTRIBUTING.md for the skill format.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What is the problem or missing capability you're trying to solve?
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed solution
+      description: Describe the feature you'd like, including UI/UX if relevant.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Any workarounds you've tried (skills, macros, manual automation)?
+  - type: checkboxes
+    id: terms
+    attributes:
+      label: Checklist
+      options:
+        - label: I searched existing issues for this feature
+          required: true
+        - label: This is not already covered by an existing skill
+          required: true

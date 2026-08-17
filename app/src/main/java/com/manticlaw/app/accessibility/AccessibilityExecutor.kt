@@ -972,7 +972,9 @@ class AccessibilityExecutor @Inject constructor(
                     metrics.recordSwipe(System.currentTimeMillis() - start, ok)
                     if (ok) waitForStabilization()
                     if (!ok) {
-                        recordDispatchFailure("scroll(${action.direction}) failed: continuous scroll rejected after $count scrolls. " + dispatchContext())
+                        recordDispatchFailure(
+                            "scroll(${action.direction}) failed: continuous scroll rejected after $count scrolls. " + dispatchContext()
+                        )
                     }
                     ok
                 } else {

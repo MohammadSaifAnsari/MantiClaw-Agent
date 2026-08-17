@@ -1,11 +1,9 @@
 package com.manticlaw.app.ui.skills
 
-import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.manticlaw.app.agent.AppCardLoader
 import dagger.hilt.android.lifecycle.HiltViewModel
-import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -16,7 +14,6 @@ import javax.inject.Inject
 
 @HiltViewModel
 class AppCardsViewModel @Inject constructor(
-    @ApplicationContext private val ctx: Context,
     private val loader: AppCardLoader,
 ) : ViewModel() {
 

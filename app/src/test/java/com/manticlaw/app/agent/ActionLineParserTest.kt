@@ -98,13 +98,15 @@ class ActionLineParserTest {
 
     @Test
     fun skipsMalformedLines() {
-        val calls = ActionLineParser.parse("""
+        val calls = ActionLineParser.parse(
+            """
             THOUGHT: I should open chrome.
             ACTION: tap(not_a_number, 5)
             ACTION: fake_action(1)
             ACTION: tap(10,20)
             RESPONSE: Done.
-        """.trimIndent())
+            """.trimIndent()
+        )
         assertEquals(1, calls.size)
         val a = argsOf(calls[0])
         assertEquals(10, int(a, "x"))
@@ -142,7 +144,9 @@ class ActionLineParserTest {
 
     @Test
     fun detectsXmlFunctionCallMarkupAsMalformed() {
-        val result = ActionLineParser.parseDetailed("<function_calls><invoke name=\"device_action\"><parameter name=\"action\">tap</parameter></invoke></function_calls>")
+        val result = ActionLineParser.parseDetailed(
+            "<function_calls><invoke name=\"device_action\"><parameter name=\"action\">tap</parameter></invoke></function_calls>"
+        )
         assertTrue(result is ActionLineParser.ParseResult.Malformed)
     }
 

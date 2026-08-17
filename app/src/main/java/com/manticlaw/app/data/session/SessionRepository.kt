@@ -52,6 +52,7 @@ interface SessionRepository {
     fun create(title: String, deterministicId: String? = null, mode: SessionMode = SessionMode.AGENT): Session
     suspend fun appendMessage(id: String, message: ChatMessage)
     fun setStatus(id: String, status: SessionStatus)
+
     /** Register a session as genuinely running in THIS process. Called by
      *  AgentLoop.start right after the RUNNING status write, so the stale-
      *  RUNNING reconciliation on the first Room emission doesn't clobber a
@@ -167,7 +168,12 @@ class SessionRepositoryImpl @Inject constructor(
                         staleIds.forEach { id ->
                             scope.launch {
                                 runCatching { sessionDao.updateStatus(id, SessionStatus.IDLE.name, now) }
-                                    .onFailure { Log.e(TAG, "Failed to persist RUNNING→IDLE reconciliation for $id: ${it.message}") }
+                                    .onFailure {
+                                        Log.e(
+                                            TAG,
+                                            "Failed to persist RUNNING→IDLE reconciliation for $id: ${it.message}"
+                                        )
+                                    }
                             }
                         }
                     }

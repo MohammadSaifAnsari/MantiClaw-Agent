@@ -1,7 +1,7 @@
 package com.manticlaw.app.agent
 
-import com.manticlaw.app.data.model.LlmToolCall
 import com.manticlaw.app.agent.tools.DeviceToolSchema
+import com.manticlaw.app.data.model.LlmToolCall
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonObjectBuilder
@@ -38,9 +38,18 @@ object ActionLineParser {
     private val FLOAT = Regex("^-?\\d+(\\.\\d+)?$")
 
     // Heuristics for detecting attempted tool-calling markup
-    private val JSON_TOOL_REGEX = Regex("""(?i)\{\s*"tool"\s*:\s*"([^"]+)"\s*,\s*"params"\s*:\s*(\{.*?\})\s*\}""", RegexOption.DOT_MATCHES_ALL)
-    private val FUNCTION_CALL_TAG = Regex("""(?i)<function_calls>|<invoke\s+name=["']?(\w+)["']?""", RegexOption.DOT_MATCHES_ALL)
-    private val CODE_BLOCK_ACTION = Regex("""```(?:json)?\s*(\{[^`]*"action"[^`]*\})\s*```""", RegexOption.DOT_MATCHES_ALL)
+    private val JSON_TOOL_REGEX = Regex(
+        """(?i)\{\s*"tool"\s*:\s*"([^"]+)"\s*,\s*"params"\s*:\s*(\{.*?\})\s*\}""",
+        RegexOption.DOT_MATCHES_ALL
+    )
+    private val FUNCTION_CALL_TAG = Regex(
+        """(?i)<function_calls>|<invoke\s+name=["']?(\w+)["']?""",
+        RegexOption.DOT_MATCHES_ALL
+    )
+    private val CODE_BLOCK_ACTION = Regex(
+        """```(?:json)?\s*(\{[^`]*"action"[^`]*\})\s*```""",
+        RegexOption.DOT_MATCHES_ALL
+    )
 
     sealed class ParseResult {
         data class Success(val calls: List<LlmToolCall>) : ParseResult()
@@ -106,7 +115,7 @@ object ActionLineParser {
         if (codeBlockMatch != null) {
             val jsonContent = codeBlockMatch.groupValues[1]
             return runCatching {
-                val parsed = json.parseToJsonElement(jsonContent)
+                json.parseToJsonElement(jsonContent)
                 val call = LlmToolCall(
                     id = "action-${java.util.UUID.randomUUID()}",
                     name = DeviceToolSchema.TOOL_NAME,

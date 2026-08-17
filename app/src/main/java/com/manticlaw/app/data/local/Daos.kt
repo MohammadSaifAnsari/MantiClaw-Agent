@@ -370,7 +370,9 @@ interface ExperienceTemplateDao {
     @Query("SELECT * FROM experience_templates ORDER BY successCount DESC, lastUsed DESC")
     fun observeAll(): Flow<List<ExperienceTemplateEntity>>
 
-    @Query("SELECT * FROM experience_templates WHERE appPackage = :appPackage ORDER BY successCount DESC, lastUsed DESC")
+    @Query(
+        "SELECT * FROM experience_templates WHERE appPackage = :appPackage ORDER BY successCount DESC, lastUsed DESC"
+    )
     suspend fun getByPackage(appPackage: String): List<ExperienceTemplateEntity>
 
     @Query("SELECT * FROM experience_templates ORDER BY successCount DESC")
@@ -451,4 +453,3 @@ interface ProactiveTriggerDao {
     @Query("DELETE FROM proactive_triggers")
     suspend fun clearAll()
 }
-

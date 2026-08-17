@@ -115,7 +115,13 @@ fun AppCardsScreen(
     if (editCard != null) {
         AlertDialog(
             onDismissRequest = { editCard = null },
-            title = { Text("Edit Card: ${editCard?.substringAfterLast('.')}", fontFamily = ManticlawMono, fontWeight = FontWeight.Bold) },
+            title = {
+                Text(
+                    "Edit Card: ${editCard?.substringAfterLast('.')}",
+                    fontFamily = ManticlawMono,
+                    fontWeight = FontWeight.Bold
+                )
+            },
             text = {
                 OutlinedTextField(
                     value = editContent,
@@ -146,7 +152,13 @@ fun AppCardsScreen(
         AlertDialog(
             onDismissRequest = { showDeleteConfirm = null },
             title = { Text("Delete User Card?", fontFamily = ManticlawMono, fontWeight = FontWeight.Bold) },
-            text = { Text("The user override card for $pkg will be deleted. The bundled card will be restored if available.", fontFamily = ManticlawMono, fontSize = 12.sp) },
+            text = {
+                Text(
+                    "The user override card for $pkg will be deleted. The bundled card will be restored if available.",
+                    fontFamily = ManticlawMono,
+                    fontSize = 12.sp
+                )
+            },
             confirmButton = {
                 ManticlawButton(
                     text = "DELETE",
@@ -173,10 +185,18 @@ fun AppCardsScreen(
             onOpenDrawer = onOpenDrawer,
             actions = {
                 IconButton(onClick = { vm.refresh() }) {
-                    Icon(Icons.Default.Refresh, contentDescription = "Refresh", tint = MaterialTheme.colorScheme.primary)
+                    Icon(
+                        Icons.Default.Refresh,
+                        contentDescription = "Refresh",
+                        tint = MaterialTheme.colorScheme.primary
+                    )
                 }
                 IconButton(onClick = { showInstallDialog = true }) {
-                    Icon(Icons.Default.Add, contentDescription = "Install from URL", tint = MaterialTheme.colorScheme.primary)
+                    Icon(
+                        Icons.Default.Add,
+                        contentDescription = "Install from URL",
+                        tint = MaterialTheme.colorScheme.primary
+                    )
                 }
             }
         )

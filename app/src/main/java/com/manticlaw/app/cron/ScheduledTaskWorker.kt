@@ -84,7 +84,6 @@ class ScheduledTaskWorker @AssistedInject constructor(
     }
 
     private suspend fun doWorkBody(taskId: String, title: String, prompt: String): Result {
-
         // For weekly/weekday tasks: check if today is a target weekday before firing.
         // This guards against the 24h periodic re-firing on non-target days.
         val weekdaysStr = inputData.getString(KEY_WEEKDAYS)
@@ -196,7 +195,7 @@ class ScheduledTaskWorker @AssistedInject constructor(
         // Deterministic id keyed on the WorkRequest UUID: a WorkManager retry
         // of this request reuses the session instead of leaking a duplicate
         // "[Scheduled] ..." session per retry attempt.
-                val session = sessions.create("[Scheduled] $title", "sched-$id")
+        val session = sessions.create("[Scheduled] $title", "sched-$id")
         // FIRE-VISIBILITY FIX: post a start notification so the user can see
         // the task actually fired (and find its session) even when the app is
         // in the background. Without this, a silently-failing or silently-run

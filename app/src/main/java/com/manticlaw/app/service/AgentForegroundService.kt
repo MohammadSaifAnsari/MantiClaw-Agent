@@ -52,7 +52,6 @@ class AgentForegroundService : Service() {
     }
 
     private fun ensureNotificationChannel() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val nm = getSystemService(NotificationManager::class.java) ?: return
         val existing = nm.getNotificationChannel(ManticlawApplication.CHANNEL_AGENT)
         if (existing != null) return
@@ -163,11 +162,7 @@ class AgentForegroundService : Service() {
                 action = ACTION_START
             }
             return try {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                    ctx.startForegroundService(i)
-                } else {
-                    ctx.startService(i)
-                }
+                ctx.startForegroundService(i)
                 true
             } catch (e: Throwable) {
                 android.util.Log.w("AgentForegroundService", "Cannot start foreground service: ${e.message}")

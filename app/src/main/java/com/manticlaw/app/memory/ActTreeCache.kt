@@ -36,11 +36,13 @@ class ActTreeCache @Inject constructor(
         private const val TAG = "ActTreeCache"
         private const val STATE_SIMILARITY_THRESHOLD = 0.82f
         private const val TASK_SIMILARITY_THRESHOLD = 0.75f
+
         // STATE PRUNING (MobiAgent): when recording a trajectory, a state this
         // similar to an existing node for the app reuses that node instead of
         // growing the DAG with a duplicate — keeps the tree compact and the
         // embedding scan fast. Stricter than the replay-match threshold.
         private const val STATE_DEDUP_THRESHOLD = 0.92f
+
         // An edge proven flaky this many times is skipped during search
         // (reliable-branch preference, MobiAgent state pruning).
         private const val MIN_FLAKY_FAILURES = 2
@@ -259,7 +261,9 @@ class ActTreeCache @Inject constructor(
 
                 if (prevNodeId != null && nodeId != prevNodeId) {
                     val argsStr = step.toolArgs?.takeIf { it.isNotBlank() } ?: "{}"
-                    val serializedAction = "{\"name\":\"${step.toolName ?: ""}\",\"args\":${Json.parseToJsonElement(argsStr)}}"
+                    val serializedAction = "{\"name\":\"${step.toolName ?: ""}\",\"args\":${Json.parseToJsonElement(
+                        argsStr
+                    )}}"
                     // EDGE PRUNING: bump the existing edge's success count
                     // instead of inserting a duplicate (from, to, action) edge.
                     val existingEdge = runCatching { dao.getEdgesFromNode(prevNodeId) }
@@ -289,8 +293,8 @@ class ActTreeCache @Inject constructor(
 
             Log.i(
                 TAG,
-                "Recorded ${insertedNodes} new nodes / ${insertedEdges} new edges " +
-                    "(${reusedNodes} state-pruned) for '$goal' in $appPackage"
+                "Recorded $insertedNodes new nodes / $insertedEdges new edges " +
+                    "($reusedNodes state-pruned) for '$goal' in $appPackage"
             )
         }.onFailure { e ->
             Log.w(TAG, "Failed recording trajectory to ActTree: ${e.message}")

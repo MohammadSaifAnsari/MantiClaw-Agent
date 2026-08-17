@@ -3,7 +3,6 @@ package com.manticlaw.app
 import android.app.Application
 import android.app.NotificationChannel
 import android.app.NotificationManager
-import android.os.Build
 import android.os.StrictMode
 import android.util.Log
 import androidx.hilt.work.HiltWorkerFactory
@@ -118,7 +117,6 @@ class ManticlawApplication : Application(), Configuration.Provider, coil.ImageLo
     }
 
     private fun registerNotificationChannels() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val nm = getSystemService(NotificationManager::class.java) ?: return
 
         nm.createNotificationChannel(

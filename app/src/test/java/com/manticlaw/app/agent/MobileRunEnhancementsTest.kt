@@ -1,9 +1,9 @@
 package com.manticlaw.app.agent
 
-import com.manticlaw.app.data.prefs.ModelConfig
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -94,7 +94,12 @@ class MobileRunEnhancementsTest {
             fields = listOf(
                 OutputSchema.SchemaField("battery", OutputSchema.FieldType.NUMBER, "Battery percentage"),
                 OutputSchema.SchemaField("charging", OutputSchema.FieldType.BOOLEAN, "Is charging"),
-                OutputSchema.SchemaField("network", OutputSchema.FieldType.STRING, "Wi-Fi or Cellular", enumValues = listOf("WIFI", "CELLULAR", "NONE"))
+                OutputSchema.SchemaField(
+                    "network",
+                    OutputSchema.FieldType.STRING,
+                    "Wi-Fi or Cellular",
+                    enumValues = listOf("WIFI", "CELLULAR", "NONE")
+                )
             )
         )
 

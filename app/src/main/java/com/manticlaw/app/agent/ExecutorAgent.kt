@@ -1,6 +1,5 @@
 package com.manticlaw.app.agent
 
-import android.content.Context
 import com.manticlaw.app.agent.tools.AgenticToolRegistry
 import com.manticlaw.app.agent.tools.DeviceScheduler
 import com.manticlaw.app.agent.tools.DeviceToolSchema
@@ -9,14 +8,11 @@ import com.manticlaw.app.core.runCatchingCancellable
 import com.manticlaw.app.data.llm.LlmClient
 import com.manticlaw.app.data.llm.UnifiedLlmClient
 import com.manticlaw.app.data.model.ChatMessage
-import com.manticlaw.app.data.model.LlmToolCall
 import com.manticlaw.app.data.model.LlmUsage
 import com.manticlaw.app.data.model.ToolCall
 import com.manticlaw.app.data.prefs.ModelConfig
 import com.manticlaw.app.data.session.SessionRepository
 import com.manticlaw.app.logging.PiiMasker
-import com.manticlaw.app.vision.VlmClient
-import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.withContext
 import java.util.UUID
 import javax.inject.Inject
@@ -32,11 +28,9 @@ import javax.inject.Singleton
  */
 @Singleton
 class ExecutorAgent @Inject constructor(
-    @ApplicationContext private val ctx: Context,
     private val llm: UnifiedLlmClient,
     private val toolRegistry: AgenticToolRegistry,
     private val scheduler: DeviceScheduler,
-    private val vlm: VlmClient,
     private val sessions: SessionRepository,
     private val piiMasker: PiiMasker,
 ) {

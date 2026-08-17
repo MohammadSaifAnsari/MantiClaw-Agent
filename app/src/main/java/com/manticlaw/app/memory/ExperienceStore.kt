@@ -72,7 +72,10 @@ class ExperienceStore @Inject constructor(
                 apiKey = cfg.apiKey,
                 model = cfg.model,
                 messages = listOf(
-                    LlmClient.Message(role = "system", content = "You are an expert mobile agent trajectory summarizer."),
+                    LlmClient.Message(
+                        role = "system",
+                        content = "You are an expert mobile agent trajectory summarizer."
+                    ),
                     LlmClient.Message(role = "user", content = prompt)
                 ),
                 temperature = 0.1f,
@@ -170,8 +173,8 @@ class ExperienceStore @Inject constructor(
             "--- Past Experience: ${t.taskPattern}$recoveryTag ---\n${t.procedure}"
         }
         return "\n\n=== RELEVANT PAST EXPERIENCES (MobiAgent Experience Memory) ===\n" +
-                "Use these proven step sequences as guidance for this app:\n" +
-                "$section\n" +
-                "===============================================================\n"
+            "Use these proven step sequences as guidance for this app:\n" +
+            "$section\n" +
+            "===============================================================\n"
     }
 }

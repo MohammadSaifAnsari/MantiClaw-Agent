@@ -128,7 +128,15 @@ class TrajectoryWriter @Inject constructor(
         return runCatching {
             file.useLines { lines ->
                 lines.mapNotNull { line ->
-                    if (line.isBlank()) null else runCatching { json.decodeFromString<TrajectoryStep>(line) }.getOrNull()
+                    if (line.isBlank()) {
+                        null
+                    } else {
+                        runCatching {
+                            json.decodeFromString<TrajectoryStep>(
+                                line
+                            )
+                        }.getOrNull()
+                    }
                 }.toList()
             }
         }.getOrDefault(emptyList())

@@ -66,9 +66,9 @@ class HybridPerception @Inject constructor(
             scheduler.snapshot()
         }
         val isTreeUseful = snapshot.isNotBlank() &&
-                snapshot != "(empty tree)" &&
-                !snapshot.contains("accessibility service not connected", ignoreCase = true) &&
-                snapshot.length > 50
+            snapshot != "(empty tree)" &&
+            !snapshot.contains("accessibility service not connected", ignoreCase = true) &&
+            snapshot.length > 50
 
         if (isTreeUseful) {
             val annotations = runCatching { scheduler.clickableElements() }.getOrDefault(emptyList())

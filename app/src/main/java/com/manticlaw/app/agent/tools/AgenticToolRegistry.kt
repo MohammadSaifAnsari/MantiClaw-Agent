@@ -425,23 +425,29 @@ class AgenticToolRegistry @Inject constructor(
                     put("battery_percent", if (scale > 0) (level * 100f / scale).toInt() else level)
                     val plugged = battery.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0)
                     put("charging", plugged != 0)
-                    put("charging_source", when (plugged) {
-                        BatteryManager.BATTERY_PLUGGED_AC -> "AC"
-                        BatteryManager.BATTERY_PLUGGED_USB -> "USB"
-                        BatteryManager.BATTERY_PLUGGED_WIRELESS -> "wireless"
-                        else -> "not_charging"
-                    })
-                    put("temperature_c", battery.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0) / 10f)
-                    put("health", battery.getIntExtra(BatteryManager.EXTRA_HEALTH, -1).let {
-                        when (it) {
-                            BatteryManager.BATTERY_HEALTH_GOOD -> "good"
-                            BatteryManager.BATTERY_HEALTH_OVERHEAT -> "overheat"
-                            BatteryManager.BATTERY_HEALTH_DEAD -> "dead"
-                            BatteryManager.BATTERY_HEALTH_OVER_VOLTAGE -> "over_voltage"
-                            BatteryManager.BATTERY_HEALTH_COLD -> "cold"
-                            else -> "unknown"
+                    put(
+                        "charging_source",
+                        when (plugged) {
+                            BatteryManager.BATTERY_PLUGGED_AC -> "AC"
+                            BatteryManager.BATTERY_PLUGGED_USB -> "USB"
+                            BatteryManager.BATTERY_PLUGGED_WIRELESS -> "wireless"
+                            else -> "not_charging"
                         }
-                    })
+                    )
+                    put("temperature_c", battery.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0) / 10f)
+                    put(
+                        "health",
+                        battery.getIntExtra(BatteryManager.EXTRA_HEALTH, -1).let {
+                            when (it) {
+                                BatteryManager.BATTERY_HEALTH_GOOD -> "good"
+                                BatteryManager.BATTERY_HEALTH_OVERHEAT -> "overheat"
+                                BatteryManager.BATTERY_HEALTH_DEAD -> "dead"
+                                BatteryManager.BATTERY_HEALTH_OVER_VOLTAGE -> "over_voltage"
+                                BatteryManager.BATTERY_HEALTH_COLD -> "cold"
+                                else -> "unknown"
+                            }
+                        }
+                    )
                 } else {
                     put("battery_percent", -1)
                     put("charging", false)
@@ -484,13 +490,16 @@ class AgenticToolRegistry @Inject constructor(
                     val cm = ctx.getSystemService(Context.CONNECTIVITY_SERVICE) as? android.net.ConnectivityManager
                     val active = cm?.activeNetwork
                     val caps = if (active != null) cm.getNetworkCapabilities(active) else null
-                    put("network", when {
-                        caps == null -> "none"
-                        caps.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI) -> "wifi"
-                        caps.hasTransport(android.net.NetworkCapabilities.TRANSPORT_CELLULAR) -> "cellular"
-                        caps.hasTransport(android.net.NetworkCapabilities.TRANSPORT_ETHERNET) -> "ethernet"
-                        else -> "other"
-                    })
+                    put(
+                        "network",
+                        when {
+                            caps == null -> "none"
+                            caps.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI) -> "wifi"
+                            caps.hasTransport(android.net.NetworkCapabilities.TRANSPORT_CELLULAR) -> "cellular"
+                            caps.hasTransport(android.net.NetworkCapabilities.TRANSPORT_ETHERNET) -> "ethernet"
+                            else -> "other"
+                        }
+                    )
                 }
             }
             return ToolResult(
@@ -1906,7 +1915,7 @@ class AgenticToolRegistry @Inject constructor(
             // Resilient fallback: if the primary engine returned 0 results, or returned only generic portal root URLs:
             val isOnlyGenericPortals = res.results.isNotEmpty() && res.results.all {
                 it.snippet.contains("Aggregated top stories", ignoreCase = true) ||
-                it.url.matches(Regex("""https?://[^/]+/?$"""))
+                    it.url.matches(Regex("""https?://[^/]+/?$"""))
             }
 
             if ((res.results.isEmpty() && res.abstract.isBlank()) || isOnlyGenericPortals) {

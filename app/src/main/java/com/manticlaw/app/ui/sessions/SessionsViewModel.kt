@@ -73,9 +73,11 @@ class SessionsViewModel @Inject constructor(
                 SessionModeFilter.CHAT -> s.mode == com.manticlaw.app.data.model.SessionMode.CHAT
                 SessionModeFilter.AGENT -> s.mode == com.manticlaw.app.data.model.SessionMode.AGENT
             }
-            modeMatches && (query.isBlank() ||
-                s.title.contains(query, ignoreCase = true) ||
-                s.messages.any { m -> m.content.contains(query, ignoreCase = true) })
+            modeMatches && (
+                query.isBlank() ||
+                    s.title.contains(query, ignoreCase = true) ||
+                    s.messages.any { m -> m.content.contains(query, ignoreCase = true) }
+                )
         }
         when (sort) {
             SessionSortOrder.NEWEST -> filtered.sortedByDescending { it.createdAt }

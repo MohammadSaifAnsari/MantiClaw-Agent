@@ -554,7 +554,9 @@ class LearningEngine @Inject constructor(
                     val tool = s.toolName ?: return@mapNotNull null
                     if (tool in REPLAYABLE_TOOLS) {
                         com.manticlaw.app.data.model.SkillStep(tool, s.toolArgs ?: "{}")
-                    } else null
+                    } else {
+                        null
+                    }
                 }
                 .take(MAX_TRAJECTORY_STEPS)
             if (replaySteps.isNotEmpty()) {
@@ -577,7 +579,11 @@ class LearningEngine @Inject constructor(
                     Log.w(TAG, "Trajectory persist failed for auto-skill $id: ${e.message}")
                 }
             }
-            logger.logInfo(sessionId, 0, "auto-skill: created $id from ${steps.size}-step trajectory (${replaySteps.size} replayable)")
+            logger.logInfo(
+                sessionId,
+                0,
+                "auto-skill: created $id from ${steps.size}-step trajectory (${replaySteps.size} replayable)"
+            )
         }.onFailure { e ->
             Log.w(TAG, "Auto-skill creation failed for session $sessionId: ${e.message}")
         }
@@ -818,8 +824,14 @@ class LearningEngine @Inject constructor(
          * involvement (screen-modifying, no side effects outside the device).
          */
         private val REPLAYABLE_TOOLS = setOf(
-            "device_action", "tap_element", "scroll_to_element", "wait_for_element",
-            "select_text", "copy_to_clipboard", "undo_last_action", "open_url",
+            "device_action",
+            "tap_element",
+            "scroll_to_element",
+            "wait_for_element",
+            "select_text",
+            "copy_to_clipboard",
+            "undo_last_action",
+            "open_url",
         )
 
         /** Upper bound on recorded trajectory length (keeps replay bounded). */

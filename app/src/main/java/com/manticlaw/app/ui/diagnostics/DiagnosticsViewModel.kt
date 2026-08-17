@@ -39,7 +39,9 @@ class DiagnosticsViewModel @Inject constructor(
         private const val TAG = "DiagnosticsViewModel"
     }
 
-    private val _trajectories = MutableStateFlow<List<com.manticlaw.app.agent.TrajectoryWriter.TrajectoryMeta>>(emptyList())
+    private val _trajectories = MutableStateFlow<List<com.manticlaw.app.agent.TrajectoryWriter.TrajectoryMeta>>(
+        emptyList()
+    )
     val trajectories: StateFlow<List<com.manticlaw.app.agent.TrajectoryWriter.TrajectoryMeta>> = _trajectories.asStateFlow()
 
     private val _benchmarkResult = MutableStateFlow<com.manticlaw.app.agent.BenchmarkResult?>(null)
@@ -147,7 +149,11 @@ class DiagnosticsViewModel @Inject constructor(
             )
 
             val start = System.currentTimeMillis()
-            val result = benchmarkRunner.evaluateMilestones(task, durationMs = System.currentTimeMillis() - start, stepCount = 1)
+            val result = benchmarkRunner.evaluateMilestones(
+                task,
+                durationMs = System.currentTimeMillis() - start,
+                stepCount = 1
+            )
             _benchmarkResult.value = result
             _isBenchmarkRunning.value = false
         }

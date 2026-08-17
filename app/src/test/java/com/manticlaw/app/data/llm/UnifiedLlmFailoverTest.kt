@@ -109,6 +109,7 @@ class UnifiedLlmFailoverTest {
         override fun getApiKeyForProvider(provider: LlmProvider, baseUrl: String): String = ""
         override suspend fun setChannelConfig(cfg: ChannelConfig) {}
         override suspend fun setUiPrefs(prefs: UiPrefs) {}
+        override fun currentDarkMode(): Boolean = false
         override suspend fun setPermissions(state: PermissionsState) {}
         override fun checkPermissionsLive(): PermissionsState = PermissionsState()
         override suspend fun acceptPrivacyDisclosure() {}
